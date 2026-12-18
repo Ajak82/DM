@@ -1,80 +1,88 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="DM">
-<title>DM</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>DM – Instagram Messages</title>
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#111;color:white;
- font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-}
-main{
- max-width:480px;margin:auto;padding:35px 22px;
- min-height:100vh;display:flex;flex-direction:column;
-}
-h1{font-size:38px;letter-spacing:-2px;margin:10px 0}
-.pink{color:#e13d83}
-.subtitle{color:#999;margin-bottom:35px}
-.card{
- display:flex;align-items:center;gap:18px;
- padding:22px;margin-bottom:16px;
- background:#242424;border-radius:20px;
- color:white;text-decoration:none;
- transition:transform .15s;
-}
-.card:active{transform:scale(.97)}
-.icon{font-size:32px}
-.title{font-size:19px;font-weight:650}
-.desc{color:#aaa;font-size:13px;margin-top:5px}
-footer{margin-top:auto;color:#777;font-size:12px;
- text-align:center;padding-top:40px}
-</style>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #111;
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 38px;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    p {
+      color: #999;
+      margin-bottom: 38px;
+    }
+
+    a {
+      display: block;
+      padding: 19px;
+      border-radius: 16px;
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 600;
+      background: linear-gradient(110deg, #833ab4, #fd1d7a, #fcb045);
+    }
+
+    .note {
+      margin-top: 25px;
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
 </head>
+
 <body>
-<main>
- <h1>DM<span class="pink">.</span></h1>
- <div class="subtitle">Stay connected. Stay focused.</div>
+  <main class="container">
+    <h1>DM</h1>
+    <p>Only messages. No feed. No distractions.</p>
 
- <a class="card"
- href="https://www.instagram.com/direct/inbox/">
-  <span class="icon">💬</span>
-  <span>
-   <div class="title">Messages</div>
-   <div class="desc">Chat with your friends</div>
-  </span>
- </a>
+    <a href="https://www.instagram.com/direct/inbox/">
+      Open Messages ↗
+    </a>
 
- <a class="card"
- href="https://www.instagram.com/stories/">
-  <span class="icon">⭕</span>
-  <span>
-   <div class="title">Stories</div>
-   <div class="desc">See what your friends share</div>
-  </span>
- </a>
+    <div class="note">Instagram Direct Messages</div>
+  </main>
 
- <footer>
-  No feed. No Reels. No Explore.<br>
-  Just communication. ❤️
- </footer>
-</main>
+  <script>
+    // Odstranění staré cache a Service Workeru
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        registrations.forEach(registration => registration.unregister());
+      });
+    }
 
-<script>
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => {
-  navigator.serviceWorker.register("./sw.js").catch(()=>{});
- });
-}
-</script>
+    if ("caches" in window) {
+      caches.keys().then(keys => {
+        keys.forEach(key => caches.delete(key));
+      });
+    }
+  </script>
 </body>
 </html>
