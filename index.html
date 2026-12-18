@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DM">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>DM</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111; --panel:#242424; --muted:#aaa; --pink:#e13d83; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:#fff; font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:520px; min-height:100svh; margin:auto; padding: max(20px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:18px; }
+    header,.topline,.person,.tabs,.bottom { display:flex; align-items:center; justify-content:space-between; }
+    h1 { font-size:32px; margin:0; letter-spacing:-1.5px; } .dot { color:var(--pink) }
+    .tabs { gap:8px; background:#1b1b1b; padding:5px; border-radius:14px; }
+    button { border:0; color:white; font:inherit; cursor:pointer; }
+    .tab { flex:1; padding:12px 8px; border-radius:10px; background:transparent; color:#bbb; font-weight:600; }
+    .tab.active { background:var(--pink); color:white; }
+    input { width:100%; padding:14px 16px; border:0; border-radius:13px; background:var(--panel); color:white; font-size:16px; outline:none; }
+    .person { gap:12px; padding:12px 4px; border-bottom:1px solid #2d2d2d; text-align:left; width:100%; background:none; }
+    .avatar { width:50px; height:50px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:20px; flex:none; }
+    .detail { flex:1; min-width:0; } .name { font-weight:650; margin-bottom:5px; } .preview { color:var(--muted); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .time { color:#888; font-size:12px; align-self:flex-start; } h2 { font-size:20px; margin:0 0 2px; }
+    .stories { display:flex; gap:16px; overflow-x:auto; padding:8px 0 18px; }
+    .story { background:none; display:flex; flex-direction:column; align-items:center; gap:7px; min-width:66px; color:white; font-size:12px; }
+    .ring { width:64px; height:64px; border-radius:50%; padding:3px; border:2px solid var(--pink); }
+    .ring .avatar { width:100%; height:100%; }
+    .empty { color:#999; font-size:14px; text-align:center; padding:35px 10px; }
+    .notice { margin-top:auto; padding:12px; border-radius:12px; background:#202020; color:#aaa; font-size:12px; line-height:1.45; }
+    .back { background:none; padding:5px 0; color:#fff; }
+    .bubble { padding:12px 15px; border-radius:18px; max-width:82%; margin:10px 0; background:#303030; width:max-content; }
+    .bubble.mine { margin-left:auto; background:#a92d70; }
+    .reply { display:flex; gap:8px; margin-top:auto; } .reply input { flex:1; min-width:0; }
+    .send { border-radius:12px; background:var(--pink); padding:0 18px; font-weight:600; }
+    .story-card { min-height:55vh; border-radius:20px; display:grid; place-items:center; text-align:center; font-size:26px; font-weight:700; }
+    .bottom { color:#777; font-size:11px; border-top:1px solid #292929; padding-top:14px; }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>DM<span class="dot">.</span></h1><span aria-hidden="true">◎</span></header>
+  <nav class="tabs">
+    <button class="tab active" id="messagesTab">Messages</button>
+    <button class="tab" id="storiesTab">Stories</button>
+  </nav>
+  <section id="app"></section>
+  <div class="notice">Prototype only: sample chats and stories. This app is not connected to Instagram. Meta does not provide public API access for a third-party app to fully use personal Instagram DMs and Stories.</div>
+  <footer class="bottom"><span>DM · made for communication</span><span>No feed · No Reels</span></footer>
+</main>
+<script>
+const people = [
+  {name:"Sophie",time:"Now",msg:"Are we meeting today?",initial:"S",color:"#C77B91"},
+  {name:"Alex",time:"2m",msg:"Sent you a photo 📸",initial:"A",color:"#6387B9"},
+  {name:"David",time:"15m",msg:"Haha 😂",initial:"D",color:"#9B805D"},
+  {name:"Emma",time:"1h",msg:"See you tomorrow!",initial:"E",color:"#9B78AD"},
+  {name:"Max",time:"3h",msg:"Voice message",initial:"M",color:"#5E9985"}
+];
+const app=document.querySelector("#app"), mt=document.querySelector("#messagesTab"), st=document.querySelector("#storiesTab");
+let tab="messages", selected=null, story=null;
+function avatar(p){return `<div class="avatar" style="background:${p.color}">${p.initial}</div>`}
+function setTab(t){tab=t;selected=null;story=null;mt.classList.toggle("active",t==="messages");st.classList.toggle("active",t==="stories");render()}
+mt.onclick=()=>setTab("messages"); st.onclick=()=>setTab("stories");
+function render(){
+ if(tab==="messages" && selected){
+   const p=people[selected];
+   app.innerHTML=`<button class="back" id="back">‹ &nbsp; Messages</button><div class="topline">${avatar(p)}<strong>${p.name}</strong><span></span></div><div class="bubble">Hey! How are you? 😊</div><div class="bubble mine">I'm good! What's up?</div><div class="bubble">${p.msg}</div><div class="reply"><input placeholder="Message..." disabled><button class="send" disabled>Send</button></div><p class="empty">Demo conversation. Sending is not connected.</p>`;
+   document.querySelector("#back").onclick=()=>{selected=null;render()}; return;
+ }
+ if(tab==="stories" && story!==null){
+   const p=people[story];
+   app.innerHTML=`<button class="back" id="back">‹ &nbsp; Stories</button><div class="story-card" style="background:${p.color}">${p.name}'s Story<br><small style="font-size:13px;font-weight:400">Sample story preview</small></div><div class="reply"><input placeholder="Reply to story..." disabled><button class="send" disabled>♥</button></div><p class="empty">Demo story. Instagram content is not connected.</p>`;
+   document.querySelector("#back").onclick=()=>{story=null;render()}; return;
+ }
+ if(tab==="messages"){
+   app.innerHTML=`<input id="search" placeholder="Search friends..."><h2>Messages</h2><div id="list"></div>`;
+   const list=document.querySelector("#list");
+   function fill(q=""){list.innerHTML=people.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())).map(p=>`<button class="person" data-name="${p.name}">${avatar(p)}<span class="detail"><span class="name">${p.name}</span><span class="preview">${p.msg}</span></span><span class="time">${p.time}</span></button>`).join("");list.querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=people.findIndex(p=>p.name===b.dataset.name);render()})}
+   fill();document.querySelector("#search").oninput=e=>fill(e.target.value);
+ } else {
+   app.innerHTML=`<h2>Friends' stories</h2><div class="stories">${people.map((p,i)=>`<button class="story" data-index="${i}"><div class="ring">${avatar(p)}</div>${p.name}</button>`).join("")}</div><p class="empty">Your friends' stories would appear here when connected.</p>`;
+   app.querySelectorAll(".story").forEach(b=>b.onclick=()=>{story=Number(b.dataset.index);render()});
+ }
+}
+render();
+if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
